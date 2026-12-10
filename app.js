@@ -5,13 +5,13 @@ import * as V from './views.js';
 const app = document.getElementById('app');
 const modalRoot = document.getElementById('modal-root');
 
-let state = S.load();
+let state = null;
 const ui = {
   view: 'office',
   mode: (window.innerWidth < 860 || !window.WebGLRenderingContext) ? '2d' : '3d',
   role: 'owner',
   filterProject: '',
-  clientProject: (state.projects[0] || {}).id || '',
+  clientProject: '',
 };
 let office3d = null;
 
@@ -274,7 +274,7 @@ document.addEventListener('change', e => {
 });
 
 // ---------- submit ----------
-document.addEventListener('submit', e => {
+document.addEventListener('submit', async e => {
   const f = e.target.closest('form[data-form]');
   if (!f) return;
   e.preventDefault();
@@ -282,6 +282,26 @@ document.addEventListener('submit', e => {
   const id = f.dataset.id;
   const fd = new FormData(f);
   const val = k => String(fd.get(k) || '').trim();
+
+  if (type === 'claim') {
+    const k = val('key');
+    if (k.length < 6) { claimGate('المفتاح قصير — ٦ حروف على الأقل.'); return; }
+    if (k !== val('key2')) { claimGate('المفتاحين مش زي بعض.'); return; }
+    const res = await S.claim(k);
+    if (!res.ok) { claimGate('مقدرناش نحفظ المفتاح: ' + res.error); return; }
+    closeModal();
+    boot();
+    return;
+  }
+
+  if (type === 'key') {
+    const k = val('key');
+    if (!k) return;
+    S.setKey(k);
+    closeModal();
+    boot();
+    return;
+  }
 
   if (type === 'company') {
     state.company.name = val('name');
@@ -435,12 +455,49 @@ document.addEventListener('submit', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
 // ---------- boot ----------
-render();
-if (!state.company.name) {
-  setTimeout(() => {
-    if (!localStorage.getItem('vo-welcomed')) {
-      localStorage.setItem('vo-welcomed', '1');
-    }
-  }, 100);
+function keyGate(msg) {
+  document.getElementById('modal-root').innerHTML = `<div class="overlay"><div class="modal">
+    <div class="modal-head"><h2>مفتاح المقر</h2></div>
+    <p class="small muted" style="margin-bottom:10px">المقر ده محتاج المفتاح اللي معاك عشان يفتح قاعدة البيانات. المفتاح بيتحفظ على الجهاز ده بعد أول مرة.</p>
+    ${msg ? `<div class="banner warn" style="margin-bottom:10px"><span>⚠️</span><div>${msg}</div></div>` : ''}
+    <form data-form="key">
+      <label class="field"><span>مفتاح المقر</span><input type="text" name="key" autocomplete="off" required></label>
+      <div class="modal-actions"><button class="primary-btn" type="submit">افتح المقر</button></div>
+    </form>
+  </div></div>`;
 }
-window.__vo = { get state() { return state; }, ui, render, persist };
+
+function claimGate(msg) {
+  document.getElementById('modal-root').innerHTML = `<div class="overlay"><div class="modal">
+    <div class="modal-head"><h2>اختار مفتاح للمقر</h2></div>
+    <p class="small muted" style="margin-bottom:10px">دي أول مرة يفتح فيها المقر. اختار مفتاح من عندك (٦ حروف على الأقل) — هو اللي هيحمي بياناتك، وهتحتاجه على الموبايل واللاب. مش بنبعته لأي حد، وبيتحفظ مشفّر على السيرفر.</p>
+    ${msg ? `<div class="banner warn" style="margin-bottom:10px"><span>⚠️</span><div>${msg}</div></div>` : ''}
+    <form data-form="claim">
+      <label class="field"><span>المفتاح</span><input type="text" name="key" autocomplete="off" required minlength="6"></label>
+      <label class="field"><span>اكتبه تاني</span><input type="text" name="key2" autocomplete="off" required minlength="6"></label>
+      <div class="modal-actions"><button class="primary-btn" type="submit">افتح المقر</button></div>
+    </form>
+  </div></div>`;
+}
+
+async function boot() {
+  state = await S.load();
+  if (state && state.needClaim) { claimGate(); return; }
+  if (state && state.needKey) { keyGate(''); return; }
+  if (!ui.clientProject) ui.clientProject = (state.projects[0] || {}).id || '';
+  render();
+  if (state && state.offline) {
+    const chip = document.getElementById('sync-chip');
+    if (chip) { chip.textContent = 'مش متزامن'; chip.style.color = 'var(--bad)'; }
+  }
+}
+
+document.addEventListener('vo-saved', e => {
+  const chip = document.getElementById('sync-chip');
+  if (!chip) return;
+  if (e.detail && e.detail.error) { chip.textContent = 'مش متزامن'; chip.style.color = 'var(--bad)'; }
+  else { chip.textContent = 'متزامن'; chip.style.color = 'var(--ok)'; }
+});
+
+window.__vo = { get state() { return state; }, ui, render, persist, reload: boot };
+boot();
