@@ -2,10 +2,7 @@
 
 نسخة عربية (RTL) من تطبيق مكتب ثلاثي الأبعاد لفريق العمل.
 
-## الأصل والترخيص
-
-هذا التطبيق مبني على مشروع **Agent Office 3D** للمطوّر **GENERAL009**
-(https://github.com/GENERAL009/Agent-Office) والمرخّص برخصة MIT.
-نسخة الرخصة الكاملة في ملف LICENSE بجانب هذا الملف، ويلزم إبقاؤها مع أي نسخة.
+مبني على **Agent Office 3D** للمطوّر **GENERAL009** (https://github.com/GENERAL009/Agent-Office) برخصة MIT.
+النسخة الكاملة من الرخصة في ملف LICENSE بجانب هذا الملف.
 
 MIT License — Copyright (c) 2026 GENERAL009
