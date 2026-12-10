@@ -208,7 +208,7 @@ export function viewTeam(s) {
       <button class="primary-btn" data-act="new-person">+ إضافة عضو</button>
     </div>
     <div class="banner grey" style="margin-bottom:12px">
-      <span>ⓘ</span><div>الأدوار التجريبية دي بذرة بس: عدّلها بأسماء فريقك الحقيقي أو امسحها. الشخص اللي ليه حساب حقيقي بيتعلّم "عضو بحساب"، واللي للعرض بس "شخصية تجريبية".</div>
+      <span>ⓘ</span><div>الأدوار دي أسماء وهمية للعرض بس: عدّلها بأسماء فريقك الحقيقي أو امسحها. الشخص اللي ليه حساب حقيقي بيتعلّم "عضو بحساب"، واللي للعرض بس "شخصية تجريبية".</div>
     </div>
     <div class="team-grid">
       ${s.members.map(m => {
@@ -255,13 +255,13 @@ export function viewClient(s, ui) {
   const p = projectById(s, pid);
   const tasks = s.tasks.filter(t => t.projectId === pid);
   return `<div class="page-head"><h1>بوابة العميل</h1>
-      <div class="sub">دي الشاشة اللي العميل بيشوفها: مشروعه ومخرجاته بس.</div>
+      <div class="sub">محاكاة لعرض العميل: مشروعه ومخرجاته بس.</div>
       <div class="spacer"></div>
       <select data-act="client-project" style="max-width:240px">
         ${s.projects.map(x => `<option value="${x.id}" ${x.id === pid ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}
       </select>
     </div>
-    <div class="banner" style="margin-bottom:12px"><span>👁️</span><div>معاينة. العميل مش شايف أسماء الفريق الداخلي ولا ملاحظات التسليم — بس المخرج وحالته.</div></div>
+    <div class="banner" style="margin-bottom:12px"><span>👁️</span><div><b>محاكاة فقط:</b> دي معاينة للشكل، مفيش بوابة عميل حقيقية ولا تسجيل دخول. الشكل ده بيخفي أسماء الفريق الداخلي وملاحظات التسليم ويسيب المخرج وحالته.</div></div>
     ${p ? `<div class="card"><h2 style="margin-bottom:4px">${esc(p.name)}</h2>
       <div class="tiny muted" style="margin-bottom:12px">${tasks.filter(t => t.status === 'done').length} من ${tasks.length} مخرج اتسلّم</div>
       ${tasks.length ? tasks.map(t => `<div class="rowitem">
@@ -288,8 +288,8 @@ export function viewSettings(s, ui) {
     <h2 style="margin-bottom:10px">هوية المقر</h2>
     <form data-form="company">
       <div class="grid2">
-        <label class="field"><span>اسم الشركة أو المشروع</span><input type="text" name="name" value="${esc(s.company.name)}" placeholder="مثال: مكتب إبرام للمحاماة"></label>
-        <label class="field"><span>المجال / اللي بنبيعه</span><input type="text" name="field" value="${esc(s.company.field)}" placeholder="مثال: استشارات قانونية للشركات"></label>
+        <label class="field"><span>اسم الشركة أو المشروع</span><input type="text" name="name" value="${esc(s.company.name)}" placeholder="مثال: شركة النور للخدمات"></label>
+        <label class="field"><span>المجال / اللي بنبيعه</span><input type="text" name="field" value="${esc(s.company.field)}" placeholder="مثال: خدمات تصميم وتطوير"></label>
         <label class="field"><span>مين اللي بيستخدم المقر</span>
           <select name="users">
             <option value="solo" ${s.company.users === 'solo' ? 'selected' : ''}>أنا وحدي</option>
@@ -352,10 +352,10 @@ export function viewSettings(s, ui) {
     <h2 style="margin-bottom:6px">الصلاحيات</h2>
     <p class="small muted" style="margin-bottom:10px">المالك بيدير كل حاجة. الفريق بيشوف الشغل المسموح له. العميل بيشوف مشروعه ومخرجاته بس.</p>
     <div class="row wrap">
-      <span class="small">معاينة كـ:</span>
+      <span class="small">محاكاة الدور — معاينة كـ:</span>
       ${['owner', 'team', 'client'].map(r => `<button class="mini-btn ${ui.role === r ? 'primary-btn' : ''}" data-act="role" data-role="${r}">${r === 'owner' ? 'المالك' : r === 'team' ? 'عضو فريق' : 'عميل'}</button>`).join('')}
     </div>
-    <div class="banner warn" style="margin-top:10px"><span>⚠️</span><div>الأدوار هنا معاينة تنظيمية. مفيش تسجيل دخول حقيقي ولا حسابات فريق في النسخة دي، فالحماية الفعلية إنك متديش حد الجهاز أو الملف.</div></div>
+    <div class="banner warn" style="margin-top:10px"><span>⚠️</span><div><b>محاكاة فقط:</b> مفيش تسجيل دخول ولا حسابات فريق في النسخة دي، والأدوار دي بتغيّر الشاشة اللي انت شايفها بس. الحماية الفعلية إنك متديش حد الجهاز أو ملف البيانات.</div></div>
   </div>
 
   <div class="card">
@@ -368,7 +368,8 @@ export function viewSettings(s, ui) {
 
   <div class="card">
     <h2 style="margin-bottom:10px">البيانات</h2>
-    <p class="small muted" style="margin-bottom:10px">الحفظ بيحصل على المتصفح اللي بتفتح بيه (الجهاز). للنقل بين الموبايل والكمبيوتر استخدم تصدير واستيراد.</p>
+    <p class="small muted" style="margin-bottom:6px">الحفظ بيحصل على المتصفح اللي بتفتح بيه (الجهاز). للنقل بين الموبايل والكمبيوتر استخدم تصدير واستيراد.</p>
+    <p class="small" style="margin-bottom:10px">اللي جاي مع التطبيق ده <b>نموذج تجريبي</b> بس. بياناتك الحقيقية بتتحفظ في المتصفح ده على جهازك — املأ نموذجك أو استورد نسخة، وهي مش بتتبعت لأي مكان.</p>
     <div class="row wrap">
       <button class="ghost-btn" data-act="export">تصدير نسخة (JSON)</button>
       <button class="ghost-btn" data-act="import">استيراد نسخة</button>
