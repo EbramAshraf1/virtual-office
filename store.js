@@ -176,22 +176,64 @@ export function seed() {
   };
 }
 
-// ---------- persistence ----------
-export function load() {
+// ---------- persistence: server database (Cloudflare Worker + D1) ----------
+const OFFICE_KEY = 'vo-office-key';
+export function getKey() { return localStorage.getItem(OFFICE_KEY) || ''; }
+export function setKey(k) { localStorage.setItem(OFFICE_KEY, k); }
+
+async function api(path, opts = {}) {
+  return fetch(path, {
+    ...opts,
+    headers: { 'content-type': 'application/json', 'x-office-key': getKey(), ...(opts.headers || {}) },
+  });
+}
+
+function cached() {
+  try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+
+export async function load() {
+  const c = cached();
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return seed();
-    const s = JSON.parse(raw);
-    if (!s || !Array.isArray(s.departments) || !Array.isArray(s.tasks)) return seed();
-    s.leads = s.leads || []; s.log = s.log || [];
-    return s;
+    const r = await api('/api/state');
+    if (r.status === 409) { const j = await r.json().catch(() => ({})); if (j.needClaim) return { needClaim: true }; }
+    if (r.status === 401) return { needKey: true, cache: c };
+    if (!r.ok) throw new Error('status ' + r.status);
+    const st = await r.json();
+    if (!st || !Array.isArray(st.departments)) throw new Error('bad state');
+    if (!st.departments.length) { const fresh = seed(); save(fresh); return fresh; }
+    localStorage.setItem(KEY, JSON.stringify(st));
+    return st;
   } catch (e) {
-    console.warn('load failed', e);
+    console.warn('server load failed, using local cache', e);
+    if (c) { c.offline = true; return c; }
     return seed();
   }
 }
+
+let saveTimer = null;
+let lastErr = null;
 export function save(s) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); return true; }
-  catch (e) { console.warn('save failed', e); return false; }
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ignore */ }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const r = await api('/api/state', { method: 'PUT', body: JSON.stringify(s) });
+      lastErr = r.ok ? null : 'status ' + r.status;
+    } catch (e) {
+      lastErr = String((e && e.message) || e);
+    }
+    document.dispatchEvent(new CustomEvent('vo-saved', { detail: { error: lastErr } }));
+  }, 300);
+  return true;
 }
+export const saveStatus = () => lastErr;
+
+export async function claim(k) {
+  const r = await fetch('/api/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: k }) });
+  if (r.ok) { setKey(k); return { ok: true }; }
+  const j = await r.json().catch(() => ({}));
+  return { ok: false, error: j.error || ('status ' + r.status) };
+}
+
 export function wipe() { localStorage.removeItem(KEY); }
