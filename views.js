@@ -43,6 +43,7 @@ export function topbar(s, ui) {
     </div>
     <div class="spacer"></div>
     <nav class="nav">${items.map(n => `<button data-act="nav" data-view="${n.id}" class="${ui.view === n.id ? 'on' : ''}">${n.label}</button>`).join('')}</nav>
+    <span class="chip" id="sync-chip" title="حالة الحفظ على السيرفر">متزامن</span>
     <button class="ghost-btn hide-sm" data-act="nav" data-view="client">بوابة العميل</button>
     ${ui.role === 'owner' ? '<button class="primary-btn" data-act="new-task">+ مهمة</button>' : ''}
   </header>`;
@@ -368,8 +369,8 @@ export function viewSettings(s, ui) {
 
   <div class="card">
     <h2 style="margin-bottom:10px">البيانات</h2>
-    <p class="small muted" style="margin-bottom:6px">الحفظ بيحصل على المتصفح اللي بتفتح بيه (الجهاز). للنقل بين الموبايل والكمبيوتر استخدم تصدير واستيراد.</p>
-    <p class="small" style="margin-bottom:10px">اللي جاي مع التطبيق ده <b>نموذج تجريبي</b> بس. بياناتك الحقيقية بتتحفظ في المتصفح ده على جهازك — املأ نموذجك أو استورد نسخة، وهي مش بتتبعت لأي مكان.</p>
+    <p class="small muted" style="margin-bottom:6px">البيانات بتتحفظ في قاعدة بيانات على السيرفر، فهي نفسها على الموبايل واللاب. تصدير واستيراد للنسخ الاحتياطي.</p>
+    <p class="small" style="margin-bottom:10px">اللي جاي مع التطبيق ده <b>نموذج تجريبي</b> بس — عدّله أو امسحه. اللي بتكتبه هنا بيتحفظ على السيرفر تحت مفتاحك.</p>
     <div class="row wrap">
       <button class="ghost-btn" data-act="export">تصدير نسخة (JSON)</button>
       <button class="ghost-btn" data-act="import">استيراد نسخة</button>
