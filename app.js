@@ -61,7 +61,14 @@ async function mount3D() {
 function openModal(inner) {
   modalRoot.innerHTML = `<div class="overlay" data-act="close-bg">${inner}</div>`;
   const first = modalRoot.querySelector('input,textarea,select');
-  if (first && window.innerWidth >= 860) setTimeout(() => first.focus(), 60);
+  if (first && window.innerWidth >= 860) {
+    setTimeout(() => {
+      const ae = document.activeElement;
+      if (ae && ae !== document.body && modalRoot.contains(ae)) return;
+      if (document.activeElement !== document.body) return;
+      first.focus();
+    }, 80);
+  }
 }
 function closeModal() { modalRoot.innerHTML = ''; }
 function openPerson(id) { openModal(V.personModal(state, id)); }
