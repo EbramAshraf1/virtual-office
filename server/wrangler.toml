@@ -1,0 +1,14 @@
+name = "virtual-office"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[assets]
+directory = "../virtual-office"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "virtual-office"
+database_id = "d3ce437b-ba39-4c55-a080-f57dc8d72452"
