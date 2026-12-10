@@ -88,8 +88,8 @@ export function seed() {
   ];
   const members = [
     {
-      id: 'm-owner', name: 'إبرام (أنت)', role: 'المالك', deptId: 'd-admin', type: 'owner',
-      availability: 'available', demo: false,
+      id: 'm-owner', name: 'المالك (أنت)', role: 'المالك', deptId: 'd-admin', type: 'owner',
+      availability: 'available', demo: true,
       responsibilities: ['قرارات المقر والاعتماد النهائي', 'متابعة التسليم'],
       lastUpdate: { text: 'لسه مفيش تحديث مسجّل', at: null },
     },
@@ -125,44 +125,44 @@ export function seed() {
     },
   ];
   const projects = [
-    { id: 'p-nabd', name: 'نبض المعرفة' },
-    { id: 'p-brain', name: 'Brain Atlas' },
-    { id: 'p-amz', name: 'متجر أسعار أمازون' },
-    { id: 'p-law', name: 'الهوية القانونية' },
+    { id: 'p-1', name: 'مشروع الإطلاق' },
+    { id: 'p-2', name: 'تطوير المنتج' },
+    { id: 'p-3', name: 'خدمة العملاء' },
+    { id: 'p-4', name: 'محتوى تسويقي' },
   ];
   const tasks = [
     {
-      id: 't-prod1', title: 'تجهيز حلقة الأسبوع ونشرها', projectId: 'p-nabd', deptId: 'd-prod',
-      ownerId: 'm-prod', due: addDays(-1), status: 'doing', output: 'فيديو ٨ دقايق + وصف',
+      id: 't-prod1', title: 'تجهيز تقرير الأسبوع', projectId: 'p-1', deptId: 'd-prod',
+      ownerId: 'm-prod', due: addDays(-1), status: 'doing', output: 'تقرير صفحتين + ملخص',
       demo: true, handoffs: [], createdAt: addDays(-5), updatedAt: addDays(-1),
     },
     {
-      id: 't-admin1', title: 'مراجعة نص الحلقة قبل النشر', projectId: 'p-nabd', deptId: 'd-admin',
+      id: 't-admin1', title: 'مراجعة الملف قبل التسليم', projectId: 'p-1', deptId: 'd-admin',
       ownerId: 'm-owner', due: today(), status: 'review', output: 'موافقة أو ملاحظات',
       demo: true, handoffs: [{
         at: addDays(-1) + 'T18:20:00', byId: 'm-prod', toDeptId: 'd-admin', toOwnerId: 'm-owner',
-        what: 'النص النهائي للحلقة جاهز للمراجعة',
+        what: 'الملف النهائي جاهز للمراجعة',
       }], createdAt: addDays(-4), updatedAt: addDays(-1),
     },
     {
-      id: 't-prod2', title: 'تحسين صفحة المتجر على الجوال', projectId: 'p-amz', deptId: 'd-prod',
+      id: 't-prod2', title: 'تحسين صفحة الخدمة على الجوال', projectId: 'p-2', deptId: 'd-prod',
       ownerId: 'm-prod', due: addDays(2), status: 'new', output: 'صفحة بتفتح في أقل من ٣ ثواني',
       demo: true, handoffs: [], createdAt: addDays(-2), updatedAt: addDays(-2),
     },
     {
-      id: 't-mkt1', title: 'قائمة ١٠ عملاء محتملين للمكتب القانوني', projectId: 'p-law', deptId: 'd-mkt',
+      id: 't-mkt1', title: 'قائمة ١٠ عملاء محتملين', projectId: 'p-3', deptId: 'd-mkt',
       ownerId: 'm-mkt', due: addDays(3), status: 'doing', output: 'شيت بالاسم ووسيلة التواصل',
       demo: true, handoffs: [], createdAt: addDays(-3), updatedAt: addDays(-1),
     },
     {
-      id: 't-admin2', title: 'تقرير أرباح نوفمبر', projectId: 'p-amz', deptId: 'd-admin',
+      id: 't-admin2', title: 'تقرير أداء الشهر الماضي', projectId: 'p-2', deptId: 'd-admin',
       ownerId: 'm-owner', due: addDays(-4), status: 'done', output: 'ملف PDF',
       demo: true, handoffs: [], createdAt: addDays(-9), updatedAt: addDays(-4),
     },
   ];
   const leads = [
-    { id: 'l-1', name: 'مكتب محاماة — اتصال أولي', stage: 'تواصل أول', lastContact: addDays(-2), nextAction: 'متابعة بالعرض السعري', nextDate: today(), demo: true },
-    { id: 'l-2', name: 'شركة مقاولات — استشارة عقد', stage: 'عرض مرسل', lastContact: addDays(-5), nextAction: 'مكالمة قرار', nextDate: addDays(1), demo: true },
+    { id: 'l-1', name: 'عميل محتمل أ', stage: 'تواصل أول', lastContact: addDays(-2), nextAction: 'متابعة بالعرض السعري', nextDate: today(), demo: true },
+    { id: 'l-2', name: 'عميل محتمل ب', stage: 'عرض مرسل', lastContact: addDays(-5), nextAction: 'مكالمة قرار', nextDate: addDays(1), demo: true },
   ];
   return {
     version: 1,
