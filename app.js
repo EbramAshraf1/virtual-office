@@ -219,7 +219,7 @@ document.addEventListener('click', e => {
         showSales: false,
         departments: [{ id: 'd-main', name: 'الإدارة', color: '#7c9cff' }],
         members: [{
-          id: 'm-owner', name: 'إبرام (أنت)', role: 'المالك', deptId: 'd-main', type: 'owner',
+          id: 'm-owner', name: 'المالك (أنت)', role: 'المالك', deptId: 'd-main', type: 'owner',
           availability: 'available', demo: false, responsibilities: ['إدارة المقر'], lastUpdate: { text: 'مقر جديد', at: new Date().toISOString() },
         }],
         projects: [], tasks: [], leads: [],
